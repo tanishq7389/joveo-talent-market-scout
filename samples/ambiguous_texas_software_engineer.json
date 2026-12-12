@@ -1,0 +1,100 @@
+{
+  "role": "Software Engineer",
+  "location": "Texas",
+  "summary": "A sample of 100 job postings for Software Engineer roles in Texas indicates active hiring demand, led by employers such as SpaceX and DataAnnotation. Machine learning and python emerge as the most frequently requested skills within this retrieved dataset. Compensation insights are limited due to a low direct disclosure rate, representing sample observations rather than market-wide benchmarks.",
+  "market_metrics": {
+    "relevant_postings": 100,
+    "recent_postings": 68,
+    "recent_period_days": 30,
+    "top_employers": [
+      {"employer": "SpaceX", "postings_count": 17},
+      {"employer": "DataAnnotation", "postings_count": 14},
+      {"employer": "Levi, Ray & Shoup", "postings_count": 9},
+      {"employer": "Judge Group, Inc.", "postings_count": 6},
+      {"employer": "Housecall Pro", "postings_count": 6},
+      {"employer": "IBM", "postings_count": 4},
+      {"employer": "dbt Labs", "postings_count": 4},
+      {"employer": "Apex Systems", "postings_count": 4},
+      {"employer": "Harris Corporation", "postings_count": 4},
+      {"employer": "Jobot", "postings_count": 3}
+    ],
+    "compensation": {
+      "currency": "USD",
+      "salary_period": "unknown",
+      "currency_source": "Country-based fallback",
+      "minimum": 120000,
+      "percentile_25": 137750,
+      "median": 161000,
+      "percentile_75": 230000,
+      "maximum": 299000,
+      "postings_disclosing_salary": 8,
+      "salary_disclosure_percentage": 8
+    },
+    "most_requested_skills": [
+      {"skill": "machine learning", "postings_count": 14},
+      {"skill": "python", "postings_count": 6},
+      {"skill": "aws", "postings_count": 3},
+      {"skill": "git", "postings_count": 2},
+      {"skill": "communication", "postings_count": 1},
+      {"skill": "azure", "postings_count": 1}
+    ],
+    "skill_combinations": [],
+    "salary_disclosing_postings": 8,
+    "salary_predicted_postings": 92,
+    "salary_invalid_postings": 0,
+    "salary_disclosure_percentage": 8
+  },
+  "insights": [
+    {
+      "title": "Top Hiring Employer Concentration",
+      "finding": "SpaceX leads the retrieved sample with 17 postings, while the top three employers represent 40 percent of the analyzed postings.",
+      "confidence": "Medium",
+      "postings_behind_insight": 40,
+      "confidence_reason": "Supported directly by the retrieved employer distribution counts from 100 postings."
+    },
+    {
+      "title": "Skill Demand Distribution",
+      "finding": "Machine learning and python are the most frequently mentioned technical skills in the retrieved posting sample.",
+      "confidence": "Medium",
+      "postings_behind_insight": 20,
+      "confidence_reason": "Reflects explicit mention frequencies in the retrieved dataset, though total sample size is modest."
+    }
+  ],
+  "recommendations": {
+    "suggested_job_title": "Software Engineer",
+    "salary_band": "USD 137,750 - 230,000 (Interquartile range based on 8 disclosing postings with unknown period)",
+    "top_skills_for_job_description": [
+      "machine learning",
+      "python",
+      "aws",
+      "git"
+    ]
+  },
+  "hiring_outlook": "Competitive",
+  "hiring_outlook_reason": "This is an indicative demand-based assessment reflecting active posting volume in the sample, without direct measurement of candidate supply or time-to-fill.",
+  "run_notes": {
+    "questions_asked": [
+      "What specific type of engineer are you looking for (e.g., Software, Mechanical, Civil)?",
+      "What is the desired seniority level for this role?",
+      "What is the preferred work arrangement (onsite, hybrid, or remote)?"
+    ],
+    "answers_received": [
+      "role: Software Engineer",
+      "location: Texas",
+      "seniority: Mid-level",
+      "work_mode: Remote",
+      "currency: USD"
+    ],
+    "postings_analyzed": 100,
+    "assumptions": [
+      "Market statistics are calculated from retrieved unique postings.",
+      "Retrieved postings may not represent the entire hiring market.",
+      "Salary period is marked unknown unless independently established.",
+      "Job advertisement volume alone does not measure the available candidate supply.",
+      "Compensation statistics are omitted when the available salary records cannot be compared reliably.",
+      "The requested search-plan date range is recorded, but the current Adzuna connector does not apply it as an API-side date filter.",
+      "Recent-posting counts are calculated separately using posting dates and the configured recent period."
+    ],
+    "search_retries": 0
+  }
+}
