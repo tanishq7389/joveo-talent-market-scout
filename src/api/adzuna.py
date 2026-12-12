@@ -8,22 +8,38 @@ from src.config import (
     ADZUNA_COUNTRY,
 )
 
-
 BASE_URL = "https://api.adzuna.com/v1/api"
 
 
-# Supported country identifiers for Adzuna.
+# Recognized US state names.
+US_STATES = [
+    "Alabama", "Alaska", "Arizona", "Arkansas",
+    "California", "Colorado", "Connecticut", "Delaware",
+    "Florida", "Georgia", "Hawaii", "Idaho",
+    "Illinois", "Indiana", "Iowa", "Kansas",
+    "Kentucky", "Louisiana", "Maine", "Maryland",
+    "Massachusetts", "Michigan", "Minnesota", "Mississippi",
+    "Missouri", "Montana", "Nebraska", "Nevada",
+    "New Hampshire", "New Jersey", "New Mexico", "New York",
+    "North Carolina", "North Dakota", "Ohio", "Oklahoma",
+    "Oregon", "Pennsylvania", "Rhode Island",
+    "South Carolina", "South Dakota", "Tennessee", "Texas",
+    "Utah", "Vermont", "Virginia", "Washington",
+    "West Virginia", "Wisconsin", "Wyoming",
+]
+
+
+# Explicit country-name patterns.
 COUNTRY_PATTERNS = {
     "in": [
         r"\bindia\b",
-        r"\bin\b",
     ],
     "us": [
         r"\busa\b",
         r"\bu\.s\.a\.?\b",
         r"\bunited states\b",
         r"\bunited states of america\b",
-        r"\bus\b",
+        r"\bu\.s\.?\b",
     ],
     "gb": [
         r"\buk\b",
@@ -44,7 +60,6 @@ COUNTRY_PATTERNS = {
 }
 
 
-# Currency associated with each Adzuna country endpoint.
 COUNTRY_CURRENCIES = {
     "in": "INR",
     "us": "USD",
@@ -63,29 +78,45 @@ COUNTRY_CURRENCIES = {
 
 def detect_country(location: str) -> str:
     """
-    Detect the Adzuna country code from the supplied location.
+    Detect the Adzuna country endpoint from a location.
 
-    If no country is explicitly identified, use the country
-    configured in the local .env file.
+    Priority:
+    1. Explicit country name.
+    2. Recognized US state name.
+    3. Configured default country.
+
+    Examples:
+    Texas -> us
+    Texas, USA -> us
+    New York, USA -> us
+    Bangalore, India -> in
+    London, UK -> gb
     """
 
-    normalized_location = (location or "").strip().lower()
+    normalized = (location or "").strip().lower()
 
+    if not normalized:
+        return ADZUNA_COUNTRY
+
+    # First check explicit country names.
     for country_code, patterns in COUNTRY_PATTERNS.items():
         for pattern in patterns:
-            if re.search(pattern, normalized_location):
+            if re.search(pattern, normalized):
                 return country_code
 
+    # If no country is specified, check for a US state.
+    for state in US_STATES:
+        pattern = r"\b" + re.escape(state.lower()) + r"\b"
+
+        if re.search(pattern, normalized):
+            return "us"
+
+    # Use configured default only when location is ambiguous.
     return ADZUNA_COUNTRY
 
 
 def normalize_prediction_flag(value):
-    """
-    Convert Adzuna's salary prediction flag into a boolean.
-
-    Adzuna may return values as strings such as "0" and "1".
-    Unknown values remain None.
-    """
+    """Convert Adzuna's salary prediction flag into a boolean."""
 
     if isinstance(value, bool):
         return value
@@ -109,15 +140,7 @@ def normalize_prediction_flag(value):
 
 
 def normalize_job(raw_job: dict, country: str = None) -> dict:
-    """
-    Convert an Adzuna job into our common job format.
-
-    Currency handling:
-    1. Prefer currency explicitly returned by the API.
-    2. If missing, use the currency associated with the
-       Adzuna country endpoint.
-    3. Record where the currency came from.
-    """
+    """Normalize an Adzuna job into the common project format."""
 
     company = raw_job.get("company") or {}
     location = raw_job.get("location") or {}
@@ -169,19 +192,17 @@ def search_adzuna_jobs(
     """
     Search Adzuna for real job advertisements.
 
-    Features:
+    Includes:
     - Dynamic country endpoint.
     - Pagination.
     - Salary normalization.
     - Currency fallback.
     - API error handling.
-
-    Each API request retrieves at most 50 results.
     """
 
     if not ADZUNA_APP_ID or not ADZUNA_APP_KEY:
         raise ValueError(
-            "Adzuna credentials are missing. Check your .env file."
+            "Adzuna credentials are missing. Check your configuration."
         )
 
     if not query or not query.strip():
