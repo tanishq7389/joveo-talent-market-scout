@@ -1,27 +1,72 @@
 # Talent Market Scout Agent — Technical Write-up
 
-## Problem
+## 1. Problem Statement
 
-Recruiters often need a quick, evidence-backed view of a role and location before opening a requisition. Manually checking job boards is time-consuming, and unstructured summaries can overstate what a small sample actually proves.
+Recruiters need a quick, evidence-backed understanding of a talent market before opening a requisition. Manually reviewing job boards is time-consuming, while unstructured AI-generated summaries can introduce unsupported claims or overstate what limited job-posting data proves.
 
-## Solution
+## 2. Solution Overview
 
-Talent Market Scout is a human-in-the-loop agent that converts a hiring request into a structured talent-market brief. It clarifies ambiguous requests, plans relevant title searches, retrieves real postings through Adzuna, deduplicates results, computes market metrics in Python, and uses Gemini to produce a validated narrative report.
+Talent Market Scout is a human-in-the-loop AI agent that converts a hiring requirement into a structured talent-market brief.
 
-## Agent design
+It assesses the request, clarifies missing information when necessary, creates a search plan, retrieves real job postings through the Adzuna API, removes duplicates, computes market metrics using Python, and generates a validated report using Google Gemini and Pydantic.
 
-The workflow is implemented as a LangGraph `StateGraph` with a typed `TalentScoutState`. Request assessment routes clear requests directly to search planning and unclear requests to a clarification node. The clarification node uses `interrupt()` and resumes with `Command(resume=...)` under the same thread ID and an `InMemorySaver` checkpointer. Conditional routing checks the number of unique postings and either proceeds to analysis or broadens the search, with a configured retry limit.
+The report covers job-posting volume, recent activity, leading employers, frequently mentioned skills, salary disclosures, compensation statistics, hiring outlook, and data limitations.
 
-The Adzuna integration is exposed as a LangChain `@tool`. Gemini is tool-bound for query selection; the application executes the tool for paginated retrieval. Pydantic validates both internal structured outputs and the final market brief.
+## 3. Agent Architecture and Workflow
 
-## Evidence integrity
+The application uses LangGraph's `StateGraph` with a typed `TalentScoutState`.
 
-Counts, employer frequencies, skill frequencies, skill co-occurrences, recent-posting counts, and salary disclosure metrics are computed in Python. The LLM supplies interpretation, not authoritative counts. Duplicate IDs are removed. Predicted salaries are separated from non-predicted disclosures. Compensation statistics are withheld when records cannot be compared reliably. A zero-posting run returns an `Insufficient Data` report without asking Gemini to invent market evidence.
+The state maintains the information required across workflow steps, including:
+- **Hiring request:** Role, location, seniority, work mode, and currency.
+- **Clarification data:** Questions and user-provided answers.
+- **Search plan:** Search terms, location, target posting count, and search metadata.
+- **Retrieved postings:** Job records and retrieval information.
+- **Retry metadata:** Search attempts and broadening information.
+- **Analysis and report:** Computed metrics, insights, and final structured output.
+- **Errors and status:** Workflow progress and error information.
 
-## Limitations
+The workflow follows these stages:
 
-The current connector does not apply the planned date range as an API-side filter and does not reliably filter all postings by seniority or work mode. Currency may be inferred from the Adzuna country endpoint when not supplied on a record. Salary period is unknown, and percentiles are calculated from reported range endpoints rather than one midpoint per job. Job advertisements do not measure candidate supply, applicant competition, or time-to-fill. `InMemorySaver` does not persist across process restarts.
+1. **Request assessment:** Determines whether the hiring requirement is sufficiently clear.
+2. **Clarification:** Uses LangGraph's `interrupt()` to pause execution and request missing details. The workflow resumes using `Command(resume=...)` with the same thread ID.
+3. **Search planning:** Generates relevant job-title search terms and search parameters.
+4. **Job retrieval:** Uses a LangChain `@tool` wrapping the Adzuna API integration. Gemini is bound to the tool for search-query selection, while the application executes paginated retrieval.
+5. **Search evaluation:** Deduplicates postings and checks whether enough relevant results have been collected. Conditional edges either proceed to analysis or broaden the search, subject to a configured retry limit.
+6. **Market analysis:** Calculates quantitative metrics in Python.
+7. **Report generation:** Produces a Pydantic-validated market brief containing structured metrics, insights, recommendations, and limitations.
 
-## Next production improvements
+An `InMemorySaver` checkpointer preserves workflow state during clarification and resumption within the running application.
 
-Use a durable LangGraph checkpointer, add a human approval step for search plans, expand and validate the skill taxonomy, introduce source-specific salary period/currency normalization, add additional job sources with permission checks, and evaluate relevance and report quality against a labelled test set.
+## 4. Evidence Integrity and Structured Output
+
+The system separates deterministic calculations from LLM-generated interpretation.
+
+Python calculates posting counts, employer frequencies, skill frequencies, skill co-occurrences, recent-posting counts, and salary disclosure statistics. Duplicate job IDs are removed before analysis.
+
+Predicted salary records are reported separately from non-predicted salary disclosures. Compensation statistics use available comparable salary records, and the report explicitly identifies inferred currency and unknown salary periods.
+
+Gemini generates qualitative interpretations and recommendations rather than authoritative numerical metrics. Pydantic models validate internal structured outputs and the final market brief. When no postings are retrieved, the application produces an `Insufficient Data` report instead of asking the LLM to invent market evidence.
+
+## 5. Limitations
+
+- The current Adzuna connector records the requested date range but does not apply it as an API-side date filter.
+- Retrieved postings are not reliably filtered by seniority or work mode.
+- Currency may be inferred from the Adzuna country endpoint when it is missing from individual records.
+- Salary periods may remain unknown.
+- Compensation percentiles are calculated from reported salary-range endpoints, not one midpoint per job posting.
+- Job advertisement volume does not directly measure candidate supply, applicant competition, or time-to-fill.
+- Retrieved postings may not represent the complete hiring market.
+- `InMemorySaver` does not preserve workflow state across application process restarts.
+
+## 6. Future Improvements
+
+- Introduce a durable LangGraph checkpointer for persistent workflow recovery.
+- Add a human approval step for reviewing and editing the search plan.
+- Expand and validate the skill taxonomy to improve role-specific skill extraction.
+- Improve source-specific salary, currency, and salary-period normalization.
+- Integrate additional job sources after checking their API access and usage permissions.
+- Build a labelled evaluation dataset to measure retrieval relevance, report accuracy, and structured-output reliability.
+
+## Conclusion
+
+Talent Market Scout demonstrates an evidence-oriented, human-in-the-loop agent architecture using LangGraph, LangChain, Google Gemini, Adzuna, and Pydantic. Its primary design principle is to keep quantitative market evidence grounded in retrieved job records while using the LLM for interpretation and report generation.

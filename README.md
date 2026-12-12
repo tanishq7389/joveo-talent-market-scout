@@ -1,210 +1,318 @@
-# Talent Market Scout Agent
+# 🎯 Talent Market Scout Agent
 
-An evidence-backed, human-in-the-loop talent market research agent built with **LangGraph, LangChain, Google Gemini, Adzuna, Pydantic, and Streamlit**.
+**An AI-powered, human-in-the-loop talent market research agent built with LangGraph, LangChain, Google Gemini, Adzuna, Pydantic, and Streamlit.**
 
-The application turns a recruiter’s hiring request into a structured market brief covering retrieved job-posting volume, employers, skill mentions, salary disclosure, comparable compensation (when possible), and an explicitly qualified hiring outlook.
+Talent Market Scout converts hiring requirements into evidence-backed talent market briefs. It retrieves real job postings, analyzes employer activity, skill demand and salary disclosures, and generates structured market reports.
 
-## What it does
+Built as part of the **AI Enablement Engineer Fellowship technical assessment**.
 
-1. Accepts a role, location, seniority, work mode, and preferred display currency.
-2. Uses Gemini to assess whether the request is clear.
-3. Pauses the LangGraph workflow with `interrupt()` when clarification is needed.
-4. Resumes the same graph thread with `Command(resume=...)` and an in-memory checkpointer.
-5. Creates a search plan with related title variants.
-6. Uses a LangChain `@tool` (`search_jobs`) to access real Adzuna job postings.
-7. Retrieves pages, deduplicates by posting ID, and broadens the search up to the configured retry limit.
-8. Calculates market metrics deterministically in Python.
-9. Uses Pydantic structured output for the narrative brief, while retaining Python-calculated metrics as authoritative.
-10. Produces Markdown and JSON downloads in Streamlit.
+---
 
-## Architecture
+## 🚀 Live Application
+
+**Streamlit App:** https://joveo-talent-market-scout-j9ftqtbdwke63dwdsdxppk.streamlit.app/
+
+**GitHub Repository:** https://github.com/tanishq7389/joveo-talent-market-scout
+
+---
+
+## ✨ Key Features
+
+- **Human-in-the-loop clarification:** Identifies incomplete hiring requirements and pauses to collect missing information.
+- **Workflow resumption:** Uses LangGraph `interrupt()` and `Command(resume=...)` to continue the same workflow after clarification.
+- **Real job-posting retrieval:** Fetches job listings through the Adzuna Jobs API.
+- **LLM-powered search planning:** Uses Google Gemini to select relevant search queries.
+- **Search broadening and retries:** Broadens searches when the initial retrieval does not return enough postings, subject to a configured retry limit.
+- **Duplicate removal:** Deduplicates retrieved job postings before analysis.
+- **Market analysis:** Calculates employer distribution, skill frequencies, recent activity and salary disclosure statistics.
+- **Compensation analysis:** Calculates salary statistics from usable salary records and reports currency and salary-period limitations.
+- **Structured reports:** Uses Pydantic models to validate the generated market brief.
+- **Interactive interface:** Provides a Streamlit interface for entering requirements, answering clarification questions, and viewing reports.
+
+---
+
+## 🛠️ Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Core application and analysis |
+| LangGraph | Agent workflow, state management and conditional routing |
+| LangChain | LLM integration and tool calling |
+| Google Gemini | Search planning, structured outputs and report interpretation |
+| Adzuna Jobs API | Real job-posting retrieval |
+| Pydantic | Structured data validation |
+| Streamlit | Web application interface |
+| Pandas | Data processing and analysis |
+| Plotly | Data visualization |
+| python-dotenv | Environment configuration |
+
+---
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart TD
+    A[Hiring Requirement] --> B[Request Assessment]
+    B --> C{Sufficient Information?}
+    C -->|No| D[Clarification Interrupt]
+    D --> E[User Provides Answers]
+    E --> F[Resume Using Same Thread]
+    F --> G[Search Planning]
+    C -->|Yes| G
+    G --> H[Gemini Tool Calling]
+    H --> I[Adzuna Jobs API]
+    I --> J[Retrieve and Deduplicate]
+    J --> K{Enough Postings?}
+    K -->|No| L[Broaden Search and Retry]
+    L --> I
+    K -->|Yes| M[Python Market Analysis]
+    M --> N[Pydantic Validation]
+    N --> O[Structured Market Brief]
+    O --> P[Streamlit Results]
+```
+
+### Workflow overview
+
+1. The user submits a hiring requirement, including role and location.
+2. The agent assesses whether the request contains sufficient information.
+3. If clarification is needed, LangGraph pauses execution and collects answers from the user.
+4. The workflow resumes using the same thread ID and stored checkpoint state.
+5. Gemini helps create relevant search queries.
+6. The LangChain job-search tool retrieves postings from Adzuna.
+7. Retrieved postings are deduplicated and evaluated against the target posting count.
+8. If necessary, the search is broadened within the configured retry limit.
+9. Python computes quantitative market metrics.
+10. Gemini generates qualitative insights and recommendations, with Pydantic validating structured outputs.
+11. The final report is displayed in Streamlit.
+
+---
+
+## 📊 Market Brief Contents
+
+The generated report includes:
+
+- Executive summary
+- Market snapshot
+- Recent posting activity
+- Top hiring employers
+- Employer distribution
+- Most requested skills
+- Frequently co-occurring skills
+- Salary disclosure statistics
+- Compensation analysis
+- Market insights and confidence explanations
+- Hiring recommendations
+- Indicative hiring outlook
+- Run notes and search coverage
+- Assumptions and limitations
+- Structured JSON output
+
+---
+
+## 📁 Project Structure
 
 ```text
-Recruiter request
-      |
-      v
-Assess request (Gemini structured output)
-      |
-      +---- clear -------------------------------+
-      |                                          |
-      +---- unclear --> interrupt()              |
-                         |                       |
-                    Recruiter answers             |
-                         |                       |
-                    Command(resume)               |
-                         +-----------------------+
-      |
-      v
-Create search plan
-      |
-      v
-Fetch jobs (Gemini tool binding + Adzuna @tool)
-      |
-      v
-Deduplicate + check target
-      |
-      +---- target reached / retry limit --------+
-      |                                          |
-      +---- not enough --> broaden plan --> fetch+
-      |
-      v
-Deterministic market analysis (Python)
-      |
-      v
-Pydantic-validated narrative report (Gemini)
-      |
-      v
-Markdown + JSON in Streamlit
+talent-market-scout/
+│
+├── app.py
+├── main.py
+├── requirements.txt
+├── README.md
+├── .env.example
+├── .gitignore
+│
+├── src/
+│   ├── agent/
+│   │   ├── graph.py
+│   │   ├── nodes.py
+│   │   ├── state.py
+│   │   └── llm.py
+│   │
+│   ├── api/
+│   │   ├── adzuna.py
+│   │   └── tools.py
+│   │
+│   ├── analysis/
+│   │   └── market_analyzer.py
+│   │
+│   ├── models/
+│   │   └── schemas.py
+│   │
+│   ├── memory/
+│   └── utils/
+│
+├── samples/
+│
+├── reports/
+│
+├── docs/
+│   └── technical_writeup.md
+│
+└── tests/
 ```
 
-### Main folders
+---
 
-| Path | Purpose |
-|---|---|
-| `app.py` | Streamlit user interface |
-| `src/agent/state.py` | Typed LangGraph state |
-| `src/agent/graph.py` | StateGraph, checkpointer, conditional routing |
-| `src/agent/nodes.py` | Workflow nodes, interrupts, retrieval, report assembly |
-| `src/agent/llm.py` | Gemini primary/fallback model configuration |
-| `src/agent/prompts.py` | Clarification, planning, analysis, and report prompts |
-| `src/api/adzuna.py` | Adzuna API client and job normalization |
-| `src/api/tools.py` | LangChain `@tool` wrapper |
-| `src/analysis/market_analyzer.py` | Deterministic metrics and salary validation |
-| `src/models/schemas.py` | Pydantic report schemas |
-| `tests/` | Focused unit and workflow tests |
-| `samples/` | Example run summaries |
+## ⚙️ Setup and Installation
 
-## Requirements
+### Prerequisites
 
-- Python 3.11 or 3.12 (the project was developed with Python 3.12.2).
-- VS Code or another Python editor.
-- A Google AI Studio API key for Gemini.
-- Adzuna developer API credentials.
-- Internet access for model and job API calls.
+- Python 3.12 or compatible version
+- Git
+- Google Gemini API key
+- Adzuna API application ID and key
 
-Free-tier availability, quotas, model names, and provider terms can change. The project does not guarantee unlimited free API usage or commercial/redistribution rights. Check the current Google and Adzuna terms before using real or sensitive hiring data.
+### 1. Clone the repository
 
-## Setup (Windows PowerShell)
+```bash
+git clone https://github.com/tanishq7389/joveo-talent-market-scout.git
+cd joveo-talent-market-scout
+```
 
-### 1. Create and activate a virtual environment
+### 2. Create a virtual environment
+
+```bash
+python -m venv venv
+```
+
+Activate it on Windows PowerShell:
 
 ```powershell
-py -3.12 -m venv venv
 .\venv\Scripts\Activate.ps1
 ```
 
-If PowerShell blocks activation for the current session:
+On macOS/Linux:
 
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.\venv\Scripts\Activate.ps1
+```bash
+source venv/bin/activate
 ```
 
-### 2. Install dependencies
+### 3. Install dependencies
 
-```powershell
-python -m pip install --upgrade pip
+```bash
 pip install -r requirements.txt
 ```
 
-### 3. Configure API credentials
+### 4. Configure environment variables
 
-Copy the template:
+Create a `.env` file in the project root using `.env.example` as a template.
 
-```powershell
-Copy-Item .env.example .env
+```env
+GOOGLE_API_KEY=your_google_gemini_api_key
+
+GEMINI_MODEL=gemini-3.5-flash-lite
+FALLBACK_GEMINI_MODEL=gemini-3.1-flash-lite
+
+ADZUNA_APP_ID=your_adzuna_app_id
+ADZUNA_APP_KEY=your_adzuna_app_key
+ADZUNA_COUNTRY=in
+
+TARGET_POSTINGS=100
+MIN_POSTINGS=20
+MAX_SEARCH_RETRIES=2
 ```
 
-Open `.env` and replace the placeholders with your own Google AI Studio and Adzuna credentials.
+Replace the placeholder values with your own API credentials.
 
-**Never commit `.env`, paste keys into source code, or upload it to GitHub.** The `.gitignore` excludes it. The `GEMINI_MODEL` and `FALLBACK_GEMINI_MODEL` values can be changed in `.env` if provider model availability changes.
+**Important:** Never commit `.env` or expose API credentials in public repositories, screenshots, or demonstration videos. The `.env` file is excluded through `.gitignore`.
 
-`ADZUNA_COUNTRY` is the fallback market when the location does not explicitly identify a supported country. For international requests, include the country in the location, e.g. `Austin, Texas, USA` or `Bangalore, India`.
+API access and free-tier limits are subject to the providers' current terms.
 
-### 4. Run the application
+---
 
-From the project root:
+## ▶️ Running the Application
 
-```powershell
+Start the Streamlit application:
+
+```bash
 streamlit run app.py
 ```
 
-Streamlit prints a local URL, normally `http://localhost:8501`.
+Open the local URL displayed in the terminal, usually:
 
-## Run tests
+```text
+http://localhost:8501
+```
 
-Run these from the project root with the virtual environment active:
+### Using the application
 
-```powershell
+1. Enter a job role and hiring location.
+2. Select seniority, work mode and salary currency if applicable.
+3. Submit the hiring requirement.
+4. Answer clarification questions if the agent requests more information.
+5. Allow the agent to retrieve and analyze job postings.
+6. Review the generated market brief and structured JSON.
+
+---
+
+## 🧪 Running Tests
+
+Run the test modules from the project root:
+
+```bash
 python -m tests.test_graph
 python -m tests.test_gemini_fallback
 python -m tests.test_market_analyzer
 python -m tests.test_market_analyzer_evidence
 python -m tests.test_zero_postings
 python -m tests.test_interrupt_resume
+python -m tests.test_adzuna_normalization
 ```
 
-`test_gemini_fallback` makes a live Gemini request. It may consume quota or fail temporarily due to provider availability. The other tests are designed to validate local graph, analysis, and workflow behavior.
+These tests cover:
 
-The project archive supplied for review had the following five tests passing on the developer's machine: Gemini connection, market analysis, evidence validation, zero-posting safeguard, and interrupt/resume. The graph compilation test is included in the consolidated command above.
+- Graph compilation and workflow nodes
+- Gemini model-chain integration
+- Market metric calculations
+- Skill and salary evidence handling
+- Zero-posting safeguards
+- Human-in-the-loop interruption and resumption
+- Adzuna country and salary normalization
 
-## Important interpretation and data limitations
+---
 
-- **Sample, not census:** The report describes the retrieved Adzuna sample, not every open job in the market.
-- **Search target:** The target is a retrieval target, not a guarantee that the API can supply that many relevant unique postings.
-- **Date range:** The plan records a recent-posting window, but the current Adzuna connector does not apply it as an API-side date filter. The report counts recent postings separately using returned posting dates.
-- **Seniority and work mode:** These are captured in the request and clarification flow, but the current Adzuna query does not reliably filter every result by them. Treat the retrieved sample as requiring human relevance review.
-- **Country detection:** The connector detects several country names/codes in the supplied location. If no supported country is explicit, it falls back to `ADZUNA_COUNTRY`; include the country to avoid searching the wrong market.
-- **Salary currency:** If Adzuna does not return a currency field, the connector uses a country-endpoint currency fallback and records the provenance. This is an inference from the selected Adzuna market, not an employer-provided currency field.
-- **Salary prediction:** Predicted salaries are separated from non-predicted salary records.
-- **Salary period:** The connector does not establish whether a salary is hourly, monthly, or annual, so the period remains `unknown`.
-- **Compensation percentiles:** The current calculation uses reported minimum and maximum salary endpoints as observations. It does not calculate one midpoint per job or represent accepted offers. Interpret the resulting percentiles cautiously.
-- **Disclosure vs. usable compensation:** A posting can disclose a salary but still be unusable for comparable compensation because its currency or values are missing/invalid.
-- **Skills:** Skills are extracted from title and description using a finite keyword/alias dictionary. This can miss synonyms and context; it is not a full semantic skill taxonomy.
-- **Hiring outlook:** Job ads measure observed employer demand, not candidate supply, applicant competition, or time-to-fill. The outlook is explicitly indicative.
-- **Checkpointing:** `InMemorySaver` supports pause/resume during the running application process. It is not durable across a process restart or redeployment.
-- **API terms and quotas:** Google and Adzuna free-tier quotas, permitted use, and availability can change. Do not send confidential personal or candidate data to public model/API services without authorization.
+## 🔐 Configuration and Deployment
 
-## Example runs
+The application supports local environment variables and Streamlit Cloud secrets.
 
-See:
-- `samples/data_analyst_bangalore_run.md`
-- `samples/software_engineer_austin_run.md`
+For Streamlit Community Cloud, configure the required API credentials and application settings in the app's Secrets settings using TOML key-value entries.
 
-These are summaries of development runs, not claims that the sample covers the entire market.
+Do not add credentials to source files or commit them to GitHub.
 
-## Security and GitHub checklist
+---
 
-Before pushing:
+## ⚠️ Assumptions and Limitations
 
-- Confirm `.env` is not staged: `git status --short`.
-- Confirm no API keys appear in tracked files.
-- Keep `.env.example` as placeholders only.
-- Do not upload `venv/`, `.git/`, `__pycache__/`, or local logs.
-- Review sample reports for personal or confidential information.
+- Adzuna retrieval results represent a sample of available job advertisements, not a complete market census.
+- The current connector records the requested date range but does not apply it as an API-side date filter.
+- Seniority and work-mode filtering are not guaranteed across all retrieved postings.
+- Currency may be inferred from the selected Adzuna country endpoint if an individual record does not provide it.
+- Salary period may remain unknown.
+- Compensation percentiles are calculated using reported salary-range endpoints rather than one midpoint per job.
+- Predicted salary records are separated from non-predicted salary disclosures.
+- Job-posting volume does not directly measure candidate supply, applicant competition or time-to-fill.
+- The current `InMemorySaver` checkpointer does not persist workflow state across application restarts.
 
-Suggested first commit sequence:
+---
 
-```powershell
-git init
-git add .
-git status
-git commit -m "Build LangGraph talent market scout agent"
-```
+## 🔮 Future Improvements
 
-Create a public GitHub repository, add it as `origin`, and push your default branch. Do not publish API credentials or private employer data.
+- Persistent LangGraph checkpoint storage.
+- Human approval and editing of search plans.
+- Improved role-specific skill extraction and taxonomy.
+- More robust salary currency and period normalization.
+- Additional job-board integrations with appropriate API permissions.
+- Better retrieval relevance evaluation and automated report-quality testing.
+- Historical market comparisons and trend analysis.
 
-## Deployment note
+---
 
-The application can be run locally at no hosting cost. Streamlit Community Cloud may offer a free deployment option subject to current availability and resource limits. For deployment, add API keys as platform secrets rather than committing `.env`. Remember that an in-memory LangGraph checkpointer will not preserve an interrupted thread after a process restart.
+## 👨‍💻 Author
 
-## Assessment-focused design choices
+**Tanishq Jain**
 
-- LangGraph `StateGraph` and a typed `TalentScoutState` make workflow state explicit.
-- `interrupt()` and `Command(resume=...)` implement human-in-the-loop clarification.
-- `InMemorySaver` checkpoints the same thread during a live session.
-- Conditional routing decides whether to clarify and whether to broaden a search.
-- `search_jobs` is a LangChain tool backed by Adzuna.
-- Pydantic models validate structured market briefs.
-- Python computes counts and salary metrics deterministically; the LLM is used for request assessment, search planning, tool selection, and narrative interpretation.
-- Zero retrieved postings trigger a deterministic insufficient-data report instead of asking the LLM to invent findings.
+AI/ML Engineering | Python | LangChain | LangGraph | NLP | Generative AI
+
+---
+
+*Developed as part of the AI Enablement Engineer Fellowship technical assessment.*
