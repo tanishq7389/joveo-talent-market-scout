@@ -1,0 +1,99 @@
+
+{
+  "role": "Software Engineer",
+  "location": "Austin, Texas, USA",
+  "summary": "The talent market for Lead Software Engineers in Austin, Texas, features 100 relevant postings collected across multiple employers such as Elastic and Oracle Corporation. Python is the most frequently requested skill, appearing in 7 postings, while overall salary disclosure stands at 13 percent. This analysis reflects an indicative demand-based assessment derived from job advertisements.",
+  "market_metrics": {
+    "relevant_postings": 100,
+    "recent_postings": 60,
+    "recent_period_days": 30,
+    "top_employers": [
+      {"employer": "Elastic", "postings_count": 12},
+      {"employer": "Oracle Corporation", "postings_count": 6},
+      {"employer": "Levi, Ray & Shoup", "postings_count": 3},
+      {"employer": "Charles Schwab", "postings_count": 3},
+      {"employer": "Procore", "postings_count": 3},
+      {"employer": "Coinbase", "postings_count": 3},
+      {"employer": "Trend Micro", "postings_count": 3},
+      {"employer": "IBM", "postings_count": 2},
+      {"employer": "Jobot", "postings_count": 2},
+      {"employer": "Housecall Pro", "postings_count": 2}
+    ],
+    "compensation": {
+      "currency": "USD",
+      "salary_period": "unknown",
+      "currency_source": "Country-based fallback",
+      "minimum": 70000,
+      "percentile_25": 120000,
+      "median": 145000,
+      "percentile_75": 175000,
+      "maximum": 299000,
+      "postings_disclosing_salary": 13,
+      "salary_disclosure_percentage": 13
+    },
+    "most_requested_skills": [
+      {"skill": "python", "postings_count": 7},
+      {"skill": "machine learning", "postings_count": 3},
+      {"skill": "google cloud", "postings_count": 2},
+      {"skill": "sql", "postings_count": 2},
+      {"skill": "aws", "postings_count": 2},
+      {"skill": "mysql", "postings_count": 1},
+      {"skill": "postgresql", "postings_count": 1}
+    ],
+    "skill_combinations": [
+      {"skills": ["mysql", "sql"], "postings_count": 1},
+      {"skills": ["aws", "sql"], "postings_count": 1},
+      {"skills": ["aws", "postgresql"], "postings_count": 1},
+      {"skills": ["aws", "python"], "postings_count": 1},
+      {"skills": ["postgresql", "python"], "postings_count": 1}
+    ],
+    "salary_disclosing_postings": 13,
+    "salary_predicted_postings": 87,
+    "salary_invalid_postings": 0,
+    "salary_disclosure_percentage": 13
+  },
+  "insights": [
+    {
+      "title": "Top Employer Distribution",
+      "finding": "Elastic leads the retrieved postings with 12 postings, representing 12.0 percent of the sample, while the top three employers account for 21.0 percent.",
+      "confidence": "Medium",
+      "postings_behind_insight": 100,
+      "confidence_reason": "Based on a retrieved sample of 100 postings rather than the entire market."
+    },
+    {
+      "title": "Salary Disclosure Rate",
+      "finding": "Only 13 out of 100 retrieved postings disclosed salary information, yielding a disclosure percentage of 13.0 percent.",
+      "confidence": "High",
+      "postings_behind_insight": 100,
+      "confidence_reason": "Directly calculated from the retrieved posting set counts."
+    }
+  ],
+  "recommendations": {
+    "suggested_job_title": "Lead Software Engineer",
+    "salary_band": "USD 120,000 to USD 175,000 (Median: USD 145,000, Period Unknown)",
+    "top_skills_for_job_description": [
+      "python",
+      "machine learning",
+      "google cloud",
+      "sql",
+      "aws"
+    ]
+  },
+  "hiring_outlook": "Competitive",
+  "hiring_outlook_reason": "The assessment is an indicative demand-based evaluation driven by active posting volume and employer distribution in the retrieved sample, without direct measurement of candidate supply or time-to-fill.",
+  "run_notes": {
+    "questions_asked": [],
+    "answers_received": [],
+    "postings_analyzed": 100,
+    "assumptions": [
+      "Market statistics are calculated from retrieved unique postings.",
+      "Retrieved postings may not represent the entire hiring market.",
+      "Salary period is marked unknown unless independently established.",
+      "Job advertisement volume alone does not measure the available candidate supply.",
+      "Compensation statistics are omitted when the available salary records cannot be compared reliably.",
+      "The requested search-plan date range is recorded, but the current Adzuna connector does not apply it as an API-side date filter.",
+      "Recent-posting counts are calculated separately using posting dates and the configured recent period."
+    ],
+    "search_retries": 0
+  }
+}

@@ -1,0 +1,112 @@
+
+{
+  "role": "Data Analyst",
+  "location": "Bangalore",
+  "summary": "This talent market brief analyzes 100 retrieved job postings for Data Analyst roles in Bangalore. SQL and Python emerge as the most frequently requested technical skills in the retrieved sample, while 38 percent of postings disclose salary information.",
+  "market_metrics": {
+    "relevant_postings": 100,
+    "recent_postings": 27,
+    "recent_period_days": 30,
+    "top_employers": [
+      {"employer": "Multi Recruit", "postings_count": 5},
+      {"employer": "EXL", "postings_count": 3},
+      {"employer": "Eurofins GSC IT DC", "postings_count": 2},
+      {"employer": "Smiths Detection", "postings_count": 2},
+      {"employer": "Wissen Technology", "postings_count": 2},
+      {"employer": "GE Vernova", "postings_count": 2},
+      {"employer": "IBM", "postings_count": 2},
+      {"employer": "Amagi Media Labs", "postings_count": 2},
+      {"employer": "MiQ", "postings_count": 2},
+      {"employer": "Qrata", "postings_count": 2}
+    ],
+    "compensation": {
+      "currency": "INR",
+      "salary_period": "unknown",
+      "currency_source": "Country-based fallback",
+      "minimum": 0,
+      "percentile_25": 500000,
+      "median": 1000000,
+      "percentile_75": 1500000,
+      "maximum": 4000000,
+      "postings_disclosing_salary": 38,
+      "salary_disclosure_percentage": 38
+    },
+    "most_requested_skills": [
+      {"skill": "sql", "postings_count": 22},
+      {"skill": "python", "postings_count": 12},
+      {"skill": "excel", "postings_count": 8},
+      {"skill": "power bi", "postings_count": 7},
+      {"skill": "tableau", "postings_count": 4},
+      {"skill": "spark", "postings_count": 3},
+      {"skill": "machine learning", "postings_count": 2},
+      {"skill": "numpy", "postings_count": 2},
+      {"skill": "pandas", "postings_count": 2},
+      {"skill": "data visualization", "postings_count": 2},
+      {"skill": "statistics", "postings_count": 2},
+      {"skill": "communication", "postings_count": 2},
+      {"skill": "postgresql", "postings_count": 1},
+      {"skill": "azure", "postings_count": 1},
+      {"skill": "aws", "postings_count": 1}
+    ],
+    "skill_combinations": [
+      {"skills": ["python", "sql"], "postings_count": 11},
+      {"skills": ["power bi", "sql"], "postings_count": 5},
+      {"skills": ["excel", "sql"], "postings_count": 5},
+      {"skills": ["excel", "python"], "postings_count": 4},
+      {"skills": ["python", "spark"], "postings_count": 3},
+      {"skills": ["excel", "power bi"], "postings_count": 3},
+      {"skills": ["power bi", "tableau"], "postings_count": 3},
+      {"skills": ["excel", "spark"], "postings_count": 2},
+      {"skills": ["spark", "sql"], "postings_count": 2},
+      {"skills": ["numpy", "pandas"], "postings_count": 2}
+    ],
+    "salary_disclosing_postings": 38,
+    "salary_predicted_postings": 0,
+    "salary_invalid_postings": 0,
+    "salary_disclosure_percentage": 38
+  },
+  "insights": [
+    {
+      "title": "Core Technical Skills",
+      "finding": "SQL and Python are the most frequently mentioned skills in the retrieved job postings.",
+      "confidence": "Medium",
+      "postings_behind_insight": 100,
+      "confidence_reason": "Supported by a sample of 100 retrieved postings, but represents an ad sample rather than complete market census."
+    },
+    {
+      "title": "Salary Disclosure Rate",
+      "finding": "38 percent of the retrieved job postings disclose compensation figures with a median observed salary observation of 1000000 INR.",
+      "confidence": "Medium",
+      "postings_behind_insight": 38,
+      "confidence_reason": "Based on 38 salary-disclosing postings using country-based fallback currency with an unknown salary period."
+    }
+  ],
+  "recommendations": {
+    "suggested_job_title": "Data Analyst",
+    "salary_band": "500000 to 1500000 INR (unknown period)",
+    "top_skills_for_job_description": [
+      "sql",
+      "python",
+      "excel",
+      "power bi",
+      "tableau"
+    ]
+  },
+  "hiring_outlook": "Competitive",
+  "hiring_outlook_reason": "The demand-based assessment is indicative and reflects active posting volume across multiple employers in Bangalore, though candidate supply and time-to-fill have not been measured.",
+  "run_notes": {
+    "questions_asked": [],
+    "answers_received": [],
+    "postings_analyzed": 100,
+    "assumptions": [
+      "Market statistics are calculated from retrieved unique postings.",
+      "Retrieved postings may not represent the entire hiring market.",
+      "Salary period is marked unknown unless independently established.",
+      "Job advertisement volume alone does not measure the available candidate supply.",
+      "Compensation statistics are omitted when the available salary records cannot be compared reliably.",
+      "The requested search-plan date range is recorded, but the current Adzuna connector does not apply it as an API-side date filter.",
+      "Recent-posting counts are calculated separately using posting dates and the configured recent period."
+    ],
+    "search_retries": 0
+  }
+}
